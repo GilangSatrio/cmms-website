@@ -1,0 +1,1 @@
+# File-based sessions (not used when SESSION_DRIVER=database)

@@ -1,0 +1,84 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom base styles */
+@layer base {
+    html {
+        @apply scroll-smooth;
+    }
+
+    body {
+        @apply antialiased;
+    }
+
+    /* Focus ring for keyboard navigation (Requirement 14.7) */
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-primary-500;
+    }
+}
+
+@layer components {
+    /* Button variants */
+    .btn-primary {
+        @apply inline-flex items-center justify-center px-4 py-2 rounded-md
+               bg-primary-600 text-white font-medium text-sm
+               hover:bg-primary-700 focus-visible:ring-2 focus-visible:ring-primary-500
+               disabled:opacity-50 disabled:cursor-not-allowed
+               transition-colors duration-150;
+    }
+
+    .btn-secondary {
+        @apply inline-flex items-center justify-center px-4 py-2 rounded-md
+               bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200
+               border border-gray-300 dark:border-gray-600 font-medium text-sm
+               hover:bg-gray-50 dark:hover:bg-gray-600
+               disabled:opacity-50 disabled:cursor-not-allowed
+               transition-colors duration-150;
+    }
+
+    .btn-danger {
+        @apply inline-flex items-center justify-center px-4 py-2 rounded-md
+               bg-red-600 text-white font-medium text-sm
+               hover:bg-red-700 focus-visible:ring-2 focus-visible:ring-red-500
+               disabled:opacity-50 disabled:cursor-not-allowed
+               transition-colors duration-150;
+    }
+
+    /* Form inputs */
+    .form-input {
+        @apply block w-full rounded-md border border-gray-300 dark:border-gray-600
+               bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100
+               px-3 py-2 text-sm shadow-sm
+               focus:border-primary-500 focus:ring-1 focus:ring-primary-500
+               disabled:bg-gray-100 dark:disabled:bg-gray-800 disabled:cursor-not-allowed;
+    }
+
+    .form-label {
+        @apply block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1;
+    }
+
+    .form-error {
+        @apply mt-1 text-sm text-red-600 dark:text-red-400;
+    }
+
+    /* Card */
+    .card {
+        @apply bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4;
+    }
+
+    /* Badge */
+    .badge {
+        @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+    }
+
+    .badge-open       { @apply badge bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200; }
+    .badge-in-progress { @apply badge bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200; }
+    .badge-completed  { @apply badge bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200; }
+    .badge-closed     { @apply badge bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200; }
+    .badge-overdue    { @apply badge bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200; }
+    .badge-critical   { @apply badge bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200; }
+    .badge-high       { @apply badge bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200; }
+    .badge-medium     { @apply badge bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200; }
+    .badge-low        { @apply badge bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200; }
+}

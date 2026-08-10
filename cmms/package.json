@@ -1,0 +1,17 @@
+{
+    "name": "cmms",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "tailwindcss -i ./public/css/source.css -o ./public/css/app.css --minify",
+        "dev": "tailwindcss -i ./public/css/source.css -o ./public/css/app.css --watch"
+    },
+    "devDependencies": {
+        "autoprefixer": "^10.4.0",
+        "postcss": "^8.4.0",
+        "tailwindcss": "^3.4.0"
+    },
+    "dependencies": {
+        "chart.js": "^4.4.3"
+    }
+}

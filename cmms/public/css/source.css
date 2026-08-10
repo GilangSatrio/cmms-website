@@ -1,0 +1,205 @@
+/* Tailwind CSS source file — compiled to public/css/app.css by the build script */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Base layer ─────────────────────────────────────────────────────────── */
+@layer base {
+    html {
+        @apply scroll-smooth;
+    }
+
+    body {
+        @apply antialiased bg-neutral-50 text-neutral-900
+               dark:bg-surface dark:text-neutral-100;
+    }
+
+    /* Keyboard-navigation focus ring (Requirement 14.7) */
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-primary-600;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+        @apply font-semibold leading-tight;
+    }
+}
+
+/* ─── Component layer ────────────────────────────────────────────────────── */
+@layer components {
+
+    /* ── Buttons ── */
+    .btn-primary {
+        @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md
+               bg-primary-600 text-white font-medium text-sm
+               hover:bg-primary-700 active:bg-primary-800
+               focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2
+               disabled:opacity-50 disabled:cursor-not-allowed
+               transition-colors duration-150;
+    }
+
+    .btn-secondary {
+        @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md
+               bg-white dark:bg-neutral-700 text-neutral-700 dark:text-neutral-200
+               border border-neutral-300 dark:border-neutral-600 font-medium text-sm
+               hover:bg-neutral-50 dark:hover:bg-neutral-600
+               focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2
+               disabled:opacity-50 disabled:cursor-not-allowed
+               transition-colors duration-150;
+    }
+
+    .btn-danger {
+        @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md
+               bg-danger-600 text-white font-medium text-sm
+               hover:bg-danger-700 active:bg-danger-800
+               focus-visible:ring-2 focus-visible:ring-danger-500 focus-visible:ring-offset-2
+               disabled:opacity-50 disabled:cursor-not-allowed
+               transition-colors duration-150;
+    }
+
+    .btn-warning {
+        @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md
+               bg-warning-500 text-white font-medium text-sm
+               hover:bg-warning-600 active:bg-warning-700
+               focus-visible:ring-2 focus-visible:ring-warning-400 focus-visible:ring-offset-2
+               disabled:opacity-50 disabled:cursor-not-allowed
+               transition-colors duration-150;
+    }
+
+    /* ── Form controls ── */
+    .form-input {
+        @apply block w-full rounded-md border border-neutral-300 dark:border-neutral-600
+               bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100
+               px-3 py-2 text-sm shadow-sm placeholder-neutral-400 dark:placeholder-neutral-500
+               focus:border-primary-500 focus:ring-1 focus:ring-primary-500
+               disabled:bg-neutral-100 dark:disabled:bg-neutral-800 disabled:cursor-not-allowed
+               transition-colors duration-150;
+    }
+
+    .form-select {
+        @apply form-input appearance-none pr-8 cursor-pointer;
+    }
+
+    .form-label {
+        @apply block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1;
+    }
+
+    .form-error {
+        @apply mt-1 text-sm text-danger-600 dark:text-danger-400;
+    }
+
+    .form-hint {
+        @apply mt-1 text-xs text-neutral-500 dark:text-neutral-400;
+    }
+
+    /* ── Card ── */
+    .card {
+        @apply bg-white dark:bg-surface-raised rounded-lg shadow-sm
+               border border-neutral-200 dark:border-surface-border p-4;
+    }
+
+    .card-header {
+        @apply flex items-center justify-between pb-3 mb-4
+               border-b border-neutral-200 dark:border-surface-border;
+    }
+
+    .card-title {
+        @apply text-base font-semibold text-neutral-900 dark:text-neutral-100;
+    }
+
+    /* ── KPI widget ── */
+    .kpi-card {
+        @apply card cursor-pointer
+               hover:shadow-md hover:border-primary-300 dark:hover:border-primary-700
+               transition-all duration-150;
+    }
+
+    .kpi-value {
+        @apply text-3xl font-bold text-neutral-900 dark:text-neutral-100 mt-1;
+    }
+
+    .kpi-label {
+        @apply text-sm font-medium text-neutral-500 dark:text-neutral-400;
+    }
+
+    /* ── Status / priority badges ── */
+    .badge {
+        @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+    }
+
+    /* Work order status badges */
+    .badge-status-open          { @apply badge bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-200; }
+    .badge-status-in-progress   { @apply badge bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200; }
+    .badge-status-pending-parts { @apply badge bg-neutral-100 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-300; }
+    .badge-status-completed     { @apply badge bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200; }
+    .badge-status-closed        { @apply badge bg-neutral-200 text-neutral-600 dark:bg-neutral-700 dark:text-neutral-400; }
+    .badge-status-overdue       { @apply badge bg-danger-100 text-danger-800 dark:bg-danger-900 dark:text-danger-200; }
+
+    /* Priority badges */
+    .badge-priority-critical { @apply badge bg-danger-100 text-danger-800 dark:bg-danger-900 dark:text-danger-200; }
+    .badge-priority-high     { @apply badge bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200; }
+    .badge-priority-medium   { @apply badge bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200; }
+    .badge-priority-low      { @apply badge bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200; }
+
+    /* Asset status badges */
+    .badge-asset-active            { @apply badge bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200; }
+    .badge-asset-inactive          { @apply badge bg-neutral-100 text-neutral-600 dark:bg-neutral-700 dark:text-neutral-400; }
+    .badge-asset-under-maintenance { @apply badge bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-200; }
+
+    /* Stock level indicator */
+    .badge-stock-ok       { @apply badge bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-200; }
+    .badge-stock-low      { @apply badge bg-danger-100 text-danger-800 dark:bg-danger-900 dark:text-danger-200; }
+
+    /* ── Table ── */
+    .table-container {
+        @apply w-full overflow-x-auto rounded-lg border border-neutral-200 dark:border-surface-border;
+    }
+
+    .table {
+        @apply w-full text-sm text-left text-neutral-700 dark:text-neutral-300;
+    }
+
+    .table thead {
+        @apply bg-neutral-50 dark:bg-surface-raised text-xs font-semibold
+               text-neutral-500 dark:text-neutral-400 uppercase tracking-wider;
+    }
+
+    .table th,
+    .table td {
+        @apply px-4 py-3;
+    }
+
+    .table tbody tr {
+        @apply border-t border-neutral-100 dark:border-surface-border
+               hover:bg-neutral-50 dark:hover:bg-surface-raised transition-colors duration-100;
+    }
+
+    /* ── Sidebar navigation ── */
+    .nav-link {
+        @apply flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium
+               text-neutral-600 dark:text-neutral-400
+               hover:bg-neutral-100 dark:hover:bg-surface-raised
+               hover:text-neutral-900 dark:hover:text-neutral-100
+               transition-colors duration-150;
+    }
+
+    .nav-link-active {
+        @apply nav-link bg-primary-50 dark:bg-primary-950
+               text-primary-700 dark:text-primary-300;
+    }
+
+    /* ── Alert / toast ── */
+    .alert {
+        @apply flex items-start gap-3 p-4 rounded-md text-sm;
+    }
+
+    .alert-info    { @apply alert bg-primary-50 text-primary-800 dark:bg-primary-950 dark:text-primary-200; }
+    .alert-success { @apply alert bg-success-50 text-success-800 dark:bg-success-950 dark:text-success-200; }
+    .alert-warning { @apply alert bg-warning-50 text-warning-800 dark:bg-warning-950 dark:text-warning-200; }
+    .alert-danger  { @apply alert bg-danger-50 text-danger-800 dark:bg-danger-950 dark:text-danger-200; }
+
+    /* ── Loading spinner ── */
+    .spinner {
+        @apply inline-block w-5 h-5 border-2 border-current border-t-transparent
+               rounded-full animate-spin;
+    }
+}

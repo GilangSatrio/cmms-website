@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0" />
+    <meta name="description" content="Computerized Maintenance Management System — manage assets, work orders, and preventive maintenance." />
+    <title>CMMS — Computerized Maintenance Management System</title>
+    <link rel="stylesheet" href="css/app.css" />
+
+    <!--
+        Dark mode: apply class before first paint to prevent flash.
+        Reads localStorage 'darkMode', falls back to prefers-color-scheme.
+    -->
+    <script>
+        (function () {
+            var stored = localStorage.getItem('darkMode');
+            var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            var isDark = stored !== null ? stored === 'true' : prefersDark;
+            if (isDark) document.documentElement.classList.add('dark');
+        }());
+    </script>
+</head>
+<body class="bg-neutral-50 dark:bg-surface text-neutral-900 dark:text-neutral-100 min-h-screen">
+
+    <!-- Skip to main content (WCAG 2.1 AA — Requirement 14.7) -->
+    <a href="#app-content"
+       class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60]
+              focus:px-4 focus:py-2 focus:bg-primary-600 focus:text-white focus:rounded-md
+              focus:shadow-lg focus:outline-none">
+        Skip to main content
+    </a>
+
+    <!-- ================================================================
+         TOPBAR — fixed top, full width
+         ================================================================ -->
+    <header id="topbar"
+            role="banner"
+            aria-label="Application topbar"
+            class="fixed top-0 left-0 right-0 z-40 h-16 flex items-center justify-between px-4
+                   bg-white dark:bg-surface-raised
+                   border-b border-neutral-200 dark:border-surface-border
+                   shadow-sm">
+
+        <!-- Left: hamburger (mobile) + logo -->
+        <div class="flex items-center gap-3 min-w-0">
+
+            <!-- Hamburger button — visible on mobile only -->
+            <button id="sidebar-toggle"
+                    type="button"
+                    aria-label="Toggle navigation menu"
+                    aria-expanded="false"
+                    aria-controls="sidebar"
+                    class="lg:hidden inline-flex items-center justify-center p-2 rounded-md
+                           text-neutral-500 dark:text-neutral-400
+                           hover:bg-neutral-100 dark:hover:bg-surface-overlay
+                           focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500
+                           transition-colors duration-150">
+                <!-- Hamburger icon (three lines) -->
+                <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none"
+                     viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+
+            <!-- App logo / name -->
+            <a href="#/dashboard"
+               class="flex items-center gap-2 text-xl font-bold text-primary-600 dark:text-primary-400
+                      focus:outline-none focus:ring-2 focus:ring-primary-500 rounded-md px-1
+                      transition-colors duration-150 shrink-0"
+               aria-label="CMMS — Go to Dashboard">
+                <!-- Wrench/gear icon -->
+                <svg class="h-7 w-7 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none"
+                     viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0
+                             002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0
+                             001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0
+                             00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0
+                             00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0
+                             00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0
+                             00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0
+                             001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07
+                             2.572-1.065z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span class="hidden sm:inline">CMMS</span>
+            </a>
+        </div>
+
+        <!-- Center: current page title (populated by router.js) -->
+        <div class="hidden md:flex flex-1 justify-center px-4 min-w-0">
+            <h1 id="page-title"
+                class="text-base font-semibold text-neutral-700 dark:text-neutral-300 truncate"
+                aria-live="polite">
+                <!-- Populated by router.js on navigation -->
+            </h1>
+        </div>
+
+        <!-- Right: notification bell, user name, dark mode toggle, logout -->
+        <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+
+            <!-- Notification bell -->
+            <button id="notif-btn"
+                    type="button"
+                    aria-label="Notifications"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    aria-controls="notif-panel"
+                    class="relative inline-flex items-center justify-center p-2 rounded-md
+                           text-neutral-500 dark:text-neutral-400
+                           hover:bg-neutral-100 dark:hover:bg-surface-overlay
+                           focus:outline-none focus:ring-2 focus:ring-primary-500
+                           transition-colors duration-150">
+                <!-- Bell icon -->
+                <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none"
+                     viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002
+                             6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388
+                             6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3
+                             0 11-6 0v-1m6 0H9" />
+                </svg>
+                <!-- Unread badge — hidden until count > 0 -->
+                <span id="notif-badge"
+                      class="absolute top-1 right-1 hidden min-w-[1.1rem] h-[1.1rem] px-1
+                             text-[0.6rem] font-bold leading-none text-white bg-danger-500
+                             rounded-full flex items-center justify-center pointer-events-none"
+                      aria-label="unread notifications">
+                    0
+                </span>
+            </button>
+
+            <!-- User display name -->
+            <span id="user-display-name"
+                  class="hidden sm:inline-block text-sm font-medium
+                         text-neutral-700 dark:text-neutral-300
+                         max-w-[8rem] lg:max-w-[12rem] truncate"
+                  aria-label="Logged in user">
+                <!-- Populated by app.js after auth -->
+            </span>
+
+            <!-- Dark mode toggle -->
+            <button id="dark-mode-toggle"
+                    type="button"
+                    aria-label="Toggle dark mode"
+                    aria-pressed="false"
+                    class="inline-flex items-center justify-center p-2 rounded-md
+                           text-neutral-500 dark:text-neutral-400
+                           hover:bg-neutral-100 dark:hover:bg-surface-overlay
+                           focus:outline-none focus:ring-2 focus:ring-primary-500
+                           transition-colors duration-150">
+                <!-- Sun icon — shown when dark mode is active -->
+                <svg id="icon-sun" class="h-5 w-5 hidden" xmlns="http://www.w3.org/2000/svg"
+                     fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343
+                             17.657l-.707.707M17.657 17.657l-.707-.707M6.343 6.343l-.707-.707
+                             M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                <!-- Moon icon — shown when light mode is active -->
+                <svg id="icon-moon" class="h-5 w-5" xmlns="http://www.w3.org/2000/svg"
+                     fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003
+                             9.003 0 008.354-5.646z" />
+                </svg>
+            </button>
+
+            <!-- Logout button -->
+            <button id="logout-btn"
+                    type="button"
+                    aria-label="Log out"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-sm font-medium
+                           rounded-md text-neutral-700 dark:text-neutral-300
+                           hover:bg-neutral-100 dark:hover:bg-surface-overlay
+                           focus:outline-none focus:ring-2 focus:ring-primary-500
+                           transition-colors duration-150">
+                <!-- Logout icon -->
+                <svg class="h-4 w-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none"
+                     viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0
+                             01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                <span class="hidden sm:inline">Logout</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ================================================================
+         SIDEBAR OVERLAY — mobile backdrop (tap to close)
+         ================================================================ -->
+    <div id="sidebar-overlay"
+         class="fixed inset-0 z-30 bg-black/50 hidden lg:hidden"
+         aria-hidden="true">
+    </div>
+
+    <!-- ================================================================
+         SIDEBAR — fixed left drawer on mobile, always visible on desktop
+         ================================================================ -->
+    <nav id="sidebar"
+         role="navigation"
+         aria-label="Main navigation"
+         class="fixed top-16 left-0 bottom-0 z-30 w-64 flex flex-col
+                bg-white dark:bg-surface-raised
+                border-r border-neutral-200 dark:border-surface-border
+                transform -translate-x-full lg:translate-x-0
+                transition-transform duration-200 ease-in-out
+                overflow-y-auto overscroll-contain">
+
+        <ul role="list" class="flex-1 py-3 space-y-0.5 px-2">
+
+            <!-- ── Dashboard ── -->
+            <li>
+                <a href="#/dashboard"
+                   data-route="#/dashboard"
+                   class="nav-link"
+                   aria-current="false">
+                    <svg class="h-5 w-5 shrink-0" xmlns="http://www.w3.org/2000/svg"
+                         fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1
+                                 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1
+                                 1 0 001 1m-6 0h6" />
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+
+            <!-- ── Work Orders ── -->
+            <li>
+                <a href="#/work-orders"
+                   data-route="#/work-orders"
+                   class="nav-link"
+                   aria-current="false">
+                    <svg class="h-5 w-5 shrink-0" xmlns="http://www.w3.org/2000/svg"
+                         fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0
+                                 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2
+                                 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                    </svg>
+                    <span>Work Orders</span>
+                </a>
+            </li>
+
+            <!-- ── Assets ── -->
+            <li>
+                <a href="#/assets"
+                   data-route="#/assets"
+                   class="nav-link"
+                   aria-current="false">
+                    <svg class="h-5 w-5 shrink-0" xmlns="http://www.w3.org/2000/svg"
+                         fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0
+                                 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0
+                                 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0
+                                 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0
+                                 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0
+                                 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0
+                                 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0
+                                 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07
+                                 2.572-1.065z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span>Assets</span>
+                </a>
+            </li>
+
+            <!-- ── PM Schedules ── -->
+            <li>
+                <a href="#/pm-schedules"
+                   data-route="#/pm-schedules"
+                   class="nav-link"
+                   aria-current="false">
+                    <svg class="h-5 w-5 shrink-0" xmlns="http://www.w3.org/2000/svg"
+                         fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2
+                                 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <span>PM Schedules</span>
+                </a>
+            </li>
+
+            <!-- ── Inventory ── -->
+            <li>
+                <a href="#/inventory"
+                   data-route="#/inventory"
+                   class="nav-link"
+                   aria-current="false">
+                    <svg class="h-5 w-5 shrink-0" xmlns="http://www.w3.org/2000/svg"
+                         fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                    <span>Inventory</span>
+                </a>
+            </li>
+
+            <!-- ── Reports (Supervisor + Admin only) ── -->
+            <li data-role-required="supervisor,administrator" class="hidden">
+                <a href="#/reports"
+                   data-route="#/reports"
+                   class="nav-link"
+                   aria-current="false">
+                    <svg class="h-5 w-5 shrink-0" xmlns="http://www.w3.org/2000/svg"
+                         fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0
+                                 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2
+                                 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2
+                                 2 0 01-2-2z" />
+                    </svg>
+                    <span>Reports</span>
+                </a>
+            </li>
+
+            <!-- Divider before admin-only items -->
+            <li role="separator"
+                data-role-required="administrator"
+                class="hidden my-1 border-t border-neutral-200 dark:border-surface-border">
+            </li>
+
+            <!-- ── Users (Admin only) ── -->
+            <li data-role-required="administrator" class="hidden">
+                <a href="#/users"
+                   data-route="#/users"
+                   class="nav-link"
+                   aria-current="false">
+                    <svg class="h-5 w-5 shrink-0" xmlns="http://www.w3.org/2000/svg"
+                         fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6
+                                 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    <span>Users</span>
+                </a>
+            </li>
+
+            <!-- ── Audit Log (Admin only) ── -->
+            <li data-role-required="administrator" class="hidden">
+                <a href="#/audit-log"
+                   data-route="#/audit-log"
+                   class="nav-link"
+                   aria-current="false">
+                    <svg class="h-5 w-5 shrink-0" xmlns="http://www.w3.org/2000/svg"
+                         fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955
+                                 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29
+                                 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                    <span>Audit Log</span>
+                </a>
+            </li>
+
+        </ul>
+
+        <!-- Sidebar footer: version info -->
+        <div class="px-4 py-3 border-t border-neutral-200 dark:border-surface-border shrink-0">
+            <p class="text-xs text-neutral-400 dark:text-neutral-500">CMMS v1.0</p>
+        </div>
+    </nav>
+
+    <!-- ================================================================
+         MAIN CONTENT AREA
+         Offset: top-16 (topbar height), left-0 on mobile / left-64 on desktop
+         ================================================================ -->
+    <div class="flex flex-col min-h-screen pt-16 lg:pl-64">
+        <main id="app-content"
+              role="main"
+              aria-label="Main content"
+              class="flex-1 p-4 md:p-6 lg:p-8 focus:outline-none min-w-0"
+              tabindex="-1">
+            <!--
+                Page modules render their content here via JavaScript.
+                Minimum viewport width: 320px (Requirement 14.1).
+            -->
+        </main>
+    </div>
+
+    <!-- ================================================================
+         NOTIFICATION PANEL — slide-down from topbar (populated by notifications.js)
+         ================================================================ -->
+    <div id="notif-panel"
+         role="dialog"
+         aria-label="Notifications"
+         aria-modal="false"
+         aria-hidden="true"
+         class="fixed top-16 right-0 z-50 w-80 max-h-[calc(100vh-4rem)] overflow-y-auto
+                bg-white dark:bg-surface-raised
+                border border-neutral-200 dark:border-surface-border
+                shadow-lg rounded-bl-lg hidden">
+        <!-- Populated by notifications.js -->
+    </div>
+
+    <!-- ================================================================
+         LOADING OVERLAY — full-screen spinner during async operations
+         ================================================================ -->
+    <div id="loading-overlay"
+         role="status"
+         aria-label="Loading"
+         aria-live="polite"
+         aria-busy="false"
+         class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 hidden">
+        <div class="flex flex-col items-center gap-3">
+            <svg class="animate-spin h-10 w-10 text-white"
+                 xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                 aria-hidden="true">
+                <circle class="opacity-25" cx="12" cy="12" r="10"
+                        stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+            <span class="text-white text-sm font-medium">Loading…</span>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         TOAST CONTAINER — transient notifications (populated by ui.js)
+         ================================================================ -->
+    <div id="toast-container"
+         aria-live="polite"
+         aria-atomic="false"
+         class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none
+                max-w-[calc(100vw-2rem)] sm:max-w-sm">
+        <!-- Toast messages injected here by ui.js showToast() -->
+    </div>
+
+    <!-- ================================================================
+         MODAL CONTAINER — accessible modal dialogs (managed by ui.js)
+         ================================================================ -->
+    <div id="modal-backdrop"
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden"
+         aria-hidden="true">
+        <!-- Semi-transparent backdrop -->
+        <div id="modal-overlay"
+             class="absolute inset-0 bg-black/50"
+             aria-hidden="true"></div>
+        <!-- Modal panel — populated by ui.js showModal() -->
+        <div id="modal-panel"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="modal-title"
+             class="relative z-10 w-full max-w-lg bg-white dark:bg-surface-raised
+                    rounded-lg shadow-xl overflow-hidden
+                    max-h-[calc(100vh-2rem)] flex flex-col">
+        </div>
+    </div>
+
+    <!-- ================================================================
+         SCRIPTS — ES module entry point
+         ================================================================ -->
+    <script type="module" src="js/app.js"></script>
+
+</body>
+</html>
