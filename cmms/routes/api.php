@@ -24,7 +24,8 @@ Route::prefix('v1')->group(function () {
     // ── Authentication (public) ──────────────────────────────────────────
     Route::post('/auth/login', [AuthController::class, 'login'])
         ->middleware('throttle.login')
-        ->withoutMiddleware(\App\Http\Middleware\Authenticate::class);
+        ->withoutMiddleware(\App\Http\Middleware\Authenticate::class)
+        ->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class);
 
     // ── Authenticated routes ─────────────────────────────────────────────
     Route::middleware(\App\Http\Middleware\Authenticate::class)->group(function () {

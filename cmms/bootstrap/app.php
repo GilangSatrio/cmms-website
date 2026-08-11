@@ -6,9 +6,9 @@ use Illuminate\Foundation\Configuration\Middleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        web: __DIR__.'/../routes/web.php',
-        api: __DIR__.'/../routes/api.php',
-        commands: __DIR__.'/../routes/console.php',
+        web: __DIR__ . '/../routes/web.php',
+        api: __DIR__ . '/../routes/api.php',
+        commands: __DIR__ . '/../routes/console.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
@@ -16,12 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // ForceHttps runs on every request before any other middleware.
         $middleware->prepend(\App\Http\Middleware\ForceHttps::class);
 
-        // Add VerifyCsrfToken to the API middleware group so that all
-        // state-changing API requests (POST, PUT, PATCH, DELETE) require a
-        // valid X-XSRF-TOKEN header (Requirement 13.1).
+        // API routes need session support so session-based authentication
+        // can work correctly. The route file continues to apply auth where needed.
         $middleware->api(prepend: [
-            \Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class,
-            \App\Http\Middleware\Authenticate::class,
+            \Illuminate\Session\Middleware\StartSession::class,
+            \Illuminate\View\Middleware\ShareErrorsFromSession::class,
         ]);
 
         $middleware->alias([

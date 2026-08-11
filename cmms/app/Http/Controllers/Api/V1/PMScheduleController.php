@@ -34,15 +34,7 @@ class PMScheduleController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
-        $input = $this->sanitizeTextFields($request->all(), ['name', 'task_description']);
-        // Sanitize nested checklist item descriptions
-        if (isset($input['checklist_items']) && is_array($input['checklist_items'])) {
-            foreach ($input['checklist_items'] as $i => $item) {
-                if (isset($item['description'])) {
-                    $input['checklist_items'][$i]['description'] = strip_tags(trim($item['description']));
-                }
-            }
-        }
+        $input = $this->sanitizeTextFields($request->all(), ['name', 'task_description', 'checklist_items.*.description']);
 
         $validated = validator($input, [
             'name'             => ['required', 'string', 'max:255'],
@@ -86,14 +78,7 @@ class PMScheduleController extends Controller
     {
         $schedule = \App\Models\PMSchedule::findOrFail($id);
 
-        $input = $this->sanitizeTextFields($request->all(), ['name', 'task_description']);
-        if (isset($input['checklist_items']) && is_array($input['checklist_items'])) {
-            foreach ($input['checklist_items'] as $i => $item) {
-                if (isset($item['description'])) {
-                    $input['checklist_items'][$i]['description'] = strip_tags(trim($item['description']));
-                }
-            }
-        }
+        $input = $this->sanitizeTextFields($request->all(), ['name', 'task_description', 'checklist_items.*.description']);
 
         $validated = validator($input, [
             'name'             => ['sometimes', 'string', 'max:255'],
